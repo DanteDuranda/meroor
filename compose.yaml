@@ -1,0 +1,64 @@
+# Helyi fejlesztői környezet. Használat: cp .env.example .env && docker compose up --build --wait
+name: meroor
+
+x-database: &database
+  PGHOST: db
+  PGUSER: meroor
+  PGDATABASE: meroor
+  PGPASSWORD: ${POSTGRES_PASSWORD:?hiányzik a .env fájl, másold az .env.example fájlt}
+
+x-app: &app
+  image: meroor:dev
+  build:
+    context: .
+    target: runtime
+  environment: *database
+  read_only: true
+  # Az 1 MB fölötti feltöltést a multipart-értelmező ideiglenes fájlba írja.
+  tmpfs: ["/tmp:size=64m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    environment:
+      POSTGRES_USER: meroor
+      POSTGRES_DB: meroor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      # TCP-n kérdez: az első indítás ideiglenes szervere csak a Unix socketen figyel.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "meroor"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *app
+    command: ["python", "-m", "meroor.migrate"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 3s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "meroor.worker"]
+    stop_grace_period: 30s
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9100/livez', timeout=2)"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:

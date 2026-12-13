@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mérőőr</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d5d9e0, #3a404b); --accent: light-dark(#1d5fb8, #7fb2f5);
+  --bad: light-dark(#b3261e, #ff9a90); --muted: light-dark(#5a6372, #a3acba); }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 62rem; margin: 2rem auto; padding: 0 1rem;
+  background: light-dark(#fff, #16191f); color: light-dark(#1b1f26, #e6e9ee); }
+h1 { margin-bottom: 0; } h2 { margin-top: 2.5rem; font-size: 1.2rem; }
+.muted { color: var(--muted); } .bad { color: var(--bad); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: .4rem .7rem .4rem 0; border-bottom: 1px solid var(--line); }
+button { font: inherit; padding: .3rem .8rem; border: 1px solid var(--accent); border-radius: .3rem; background: none; color: var(--accent); cursor: pointer; }
+svg { width: 100%; height: 12rem; } svg rect { fill: var(--accent); } svg rect.spike { fill: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<h1>Mérőőr</h1>
+<p class="muted">Mérőállások importja, napi fogyasztás és rendellenességek. <span id="version"></span></p>
+
+<h2>Feltöltés</h2>
+<p>CSV-fájl <code>meter_id,timestamp,value</code> fejléccel. A magyar Excel pontosvesszős, tizedesvesszős exportja is jó.</p>
+<form id="upload">
+  <label>Fájl: <input type="file" id="file" accept=".csv,text/csv" required></label>
+  <button>Feltöltés</button>
+</form>
+<p id="notice" role="status"></p>
+
+<h2>Importok</h2>
+<div class="scroll"><table><thead><tr><th>Fájl</th><th>Állapot</th><th>Mérések</th><th>Próbálkozás</th><th></th></tr></thead><tbody id="imports"></tbody></table></div>
+<div id="errors"></div>
+
+<h2>Mérők</h2>
+<div class="scroll"><table><thead><tr><th>Mérő</th><th>Leolvasások</th><th>Utolsó</th><th>Rendellenesség</th><th></th></tr></thead><tbody id="meters"></tbody></table></div>
+<div id="report"></div>
+<script src="/app.js"></script>
+</body>
+</html>
