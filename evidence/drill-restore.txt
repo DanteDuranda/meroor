@@ -1,0 +1,20 @@
+# sh dev drill all
+# 2026-12-13 13:11 UTC, commit 417e8bd
+
+[13:11:01Z] === restore: Teljes adatbáziskötet-vesztés, majd visszaállítás a mentésből; RPO és RTO mérése.
+[13:11:02Z] PASS  mentés előtti adat: MENTETT-A32756F9
+[13:11:10Z]   backup: mentes kesz: /backup/meroor-20261213T131103Z.dump (2219406 bajt)
+[13:11:10Z] BACKUP OK
+[13:11:11Z] PASS  mentés utáni adat: ELVESZO-25CB3225
+persistentvolumeclaim "data-db-0" deleted from meroor-staging namespace
+[13:11:19Z] a kötet elveszett, üres adatbázis indult (7 mp)
+[13:11:19Z] PASS  séma nélküli adatbázissal az API nem kész (503 {"status":"not ready","reason":"UndefinedTable"})
+[13:11:24Z]   restore: visszaallitas innen: /backup/meroor-20261213T131103Z.dump
+[13:11:24Z]   restore: importok: 102
+[13:11:24Z]   restore: meresek: 175187
+[13:11:24Z] RESTORE OK
+[13:11:24Z] RTO (kötetvesztéstől a kész API-ig): 13 mp
+[13:11:24Z] PASS  a mentés előtti adat visszaállt
+[13:11:24Z] PASS  a mentés utáni adat elveszett: az RPO a mentési időköz
+[13:11:25Z] PASS  az elveszett fájl újra feltölthető, a feldolgozás működik
+[13:11:25Z] DRILL OK: restore

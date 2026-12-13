@@ -28,7 +28,7 @@ együtt: `docker compose down --volumes`.
 
 ```sh
 sh dev up          # klaszter, OpenTofu, Argo CD, monitoring, első kiadás, e2e-próba
-sh dev drill all   # hat helyreállítási és biztonsági próba, kb. 8 perc
+sh dev drill all   # hat helyreállítási és biztonsági próba, kb. 6 perc
 sh dev down        # minden törlése
 ```
 

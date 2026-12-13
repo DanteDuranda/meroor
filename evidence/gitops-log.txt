@@ -1,0 +1,11 @@
+31b89fb  2026-12-13T13:13:57Z  Revert "config(staging): worker leállítása (szándékos hiba)"
+93fc3ba  2026-12-13T13:11:25Z  config(staging): worker leállítása (szándékos hiba)
+035d2ab  2026-12-13T13:10:21Z  Revert "release(staging): 1.0.1-hibas"
+80267e3  2026-12-13T13:09:41Z  release(staging): 1.0.1-hibas
+55e8071  2026-12-13T13:04:34Z  promote(production): 1.0.1
+6ad3b35  2026-12-13T13:03:26Z  Revert "promote(production): 1.0.1"
+119201b  2026-12-13T13:02:26Z  promote(production): 1.0.1
+1b12bb7  2026-12-13T13:01:23Z  release(staging): 1.0.1
+b17ce66  2026-12-13T12:58:09Z  release(production): első telepítés, 1.0.0-417e8bd
+c4e0b31  2026-12-13T12:58:09Z  release(staging): 1.0.0-417e8bd
+4e07eaf  2026-12-13T12:58:08Z  sync: deploy/ a(z) 417e8bd commitból

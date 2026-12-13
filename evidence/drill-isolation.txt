@@ -1,0 +1,15 @@
+# sh dev drill all
+# 2026-12-13 13:08 UTC, commit 417e8bd
+
+[13:08:43Z] === isolation: A környezetek elkülönítése a hálózaton és a jogosultságokban.
+[13:08:43Z]   db:5432 → nyitott
+[13:08:43Z] PASS  staging worker → staging adatbázis: elérhető
+[13:08:48Z]   db-0.db.meroor-production.svc.cluster.local:5432 → zart TimeoutError
+[13:08:48Z] PASS  staging worker → production adatbázis: tiltva
+[13:08:52Z]   1.1.1.1:443 → zart TimeoutError
+[13:08:52Z] PASS  staging worker → internet: tiltva
+[13:08:52Z] PASS  a két környezet adatbázisjelszava különbözik
+[13:08:52Z] PASS  az API nem rootként fut (uid=10001 gid=10001 groups=10001)
+[13:08:52Z] PASS  emelt jogú Podot a névtér elutasít
+[13:08:52Z] PASS  a jelszavak nem szerepelnek az OpenTofu state-ben
+[13:08:52Z] DRILL OK: isolation

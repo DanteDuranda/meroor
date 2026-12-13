@@ -1,0 +1,11 @@
+# sh dev load production 150
+# 2026-12-13 13:05 UTC, commit 417e8bd
+
+[13:05:28Z] terhelés: production, 150 mp, 4 szál
+[13:08:15Z] kliensoldali válaszok: {'2xx': 11036}
+[13:08:38Z] kérés/mp (5 perc): 38.23337161282501
+[13:08:38Z] hibaarány (5 perc), cél < 0,005: 0.0
+[13:08:38Z] 300 ms alatti arány (5 perc), cél >= 0,95: 1.0
+[13:08:38Z] p95 válaszidő mp (5 perc): 0.006446224601672629
+[13:08:38Z] 30 mp-en belül kész importok (1 óra), cél >= 0,99: 1.0
+[13:08:38Z] LOAD OK

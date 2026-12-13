@@ -1,0 +1,480 @@
+# sh dev up
+# 2026-12-13 12:57 UTC, commit 417e8bd
+
+[12:57:20Z] kind-klaszter létrehozása
+Creating cluster "meroor" ...
+ • Ensuring node image (kindest/node:v1.36.4) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.36.4) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 3m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+ • Ready after 16s 💚
+Set kubectl context to "kind-meroor"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-meroor --kubeconfig /tmp/kubeconfig
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+[12:57:54Z] elindítva: meroor-registry
+[12:57:57Z] elindítva: meroor-git
+[12:57:59Z] image építése: 1.0.0-417e8bd (commit 417e8bd)
+sha256:d309d1f7bfa249a7e88e311dd835103e2b137d07c94c55c1bd582558ff799dcc
+[12:58:01Z] SBOM (CycloneDX) és teljes sérülékenységi lista
+[12:58:01Z] SBOM-komponensek száma: 52
+[12:58:01Z] Kapu: javítható HIGH/CRITICAL sérülékenység nem mehet tovább
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ meroor:1.0.0-417e8bd (alpine 3.25.0)                                             │   alpine   │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/annotated_doc-0.0.7.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/annotated_types-0.8.0.dist-info/METADATA   │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/anyio-4.16.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/click-8.5.1.dist-info/METADATA             │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/fastapi-0.168.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/h11-0.16.0.dist-info/METADATA              │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/idna-3.22.dist-info/METADATA               │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/meroor-1.0.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/opentelemetry_api-1.46.1.dist-info/METADA- │ python-pkg │        0        │    -    │
+│ TA                                                                               │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/prometheus_client-0.26.0.dist-info/METADA- │ python-pkg │        0        │    -    │
+│ TA                                                                               │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/psycopg-3.3.10.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/psycopg_binary-3.3.10.dist-info/METADATA   │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/psycopg_pool-3.3.4.dist-info/METADATA      │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/pydantic-2.14.4.dist-info/METADATA         │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/pydantic_core-2.50.5.dist-info/METADATA    │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/python_multipart-0.0.34.dist-info/METADATA │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/starlette-1.10.0.dist-info/METADATA        │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/typing_extensions-4.16.0.dist-info/METADA- │ python-pkg │        0        │    -    │
+│ TA                                                                               │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/typing_inspection-0.4.5.dist-info/METADATA │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/tzdata-2026.6.dist-info/METADATA           │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ opt/venv/lib/python3.14/site-packages/uvicorn-0.56.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[12:58:01Z] SCAN OK
+localhost:5005/meroor:1.0.0-417e8bd
+[12:58:09Z] állapot-commit 4e07eaf: sync: deploy/ a(z) 417e8bd commitból
+[12:58:09Z] állapot-commit c4e0b31: release(staging): 1.0.0-417e8bd
+[12:58:09Z] állapot-commit b17ce66: release(production): első telepítés, 1.0.0-417e8bd
+[12:58:09Z] OpenTofu: névterek, kvóták, titkok, Argo CD
+ephemeral.random_password.database["production"]: Opening...
+ephemeral.random_password.grafana: Opening...
+ephemeral.random_password.database["staging"]: Opening...
+ephemeral.random_password.database["staging"]: Open complete after 0s
+ephemeral.random_password.database["production"]: Open complete after 0s
+ephemeral.random_password.grafana: Open complete after 0s
+ephemeral.random_password.grafana: Closing...
+ephemeral.random_password.database["staging"]: Closing...
+ephemeral.random_password.database["production"]: Closing...
+ephemeral.random_password.grafana: Close complete after 0s
+ephemeral.random_password.database["staging"]: Close complete after 0s
+ephemeral.random_password.database["production"]: Close complete after 0s
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # helm_release.argocd will be created
+  + resource "helm_release" "argocd" {
+      + atomic                     = false
+      + chart                      = "argo-cd"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "argocd"
+      + namespace                  = "argocd"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://argoproj.github.io/argo-helm"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 600
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                "applicationSet":
+                  "replicas": 0
+                "configs":
+                  "cm":
+                    "timeout.reconciliation": "30s"
+                    "timeout.reconciliation.jitter": "0s"
+                  "params":
+                    "server.insecure": true
+                "dex":
+                  "enabled": false
+                "notifications":
+                  "enabled": false
+                "server":
+                  "service":
+                    "nodePortHttp": 30083
+                    "type": "NodePort"
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "10.20.9"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # helm_release.root will be created
+  + resource "helm_release" "root" {
+      + atomic                     = false
+      + chart                      = "argocd-apps"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "root"
+      + namespace                  = "argocd"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://argoproj.github.io/argo-helm"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 300
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                "applications":
+                  "root":
+                    "destination":
+                      "namespace": "argocd"
+                      "server": "https://kubernetes.default.svc"
+                    "namespace": "argocd"
+                    "project": "default"
+                    "source":
+                      "helm":
+                        "valuesObject":
+                          "environments":
+                          - "production"
+                          - "staging"
+                          "repoURL": "git://meroor-git/state.git"
+                          "revision": "main"
+                      "path": "deploy/argocd"
+                      "repoURL": "git://meroor-git/state.git"
+                      "targetRevision": "main"
+                    "syncPolicy":
+                      "automated":
+                        "prune": true
+                        "selfHeal": true
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "2.0.10"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # kubernetes_namespace_v1.app["production"] will be created
+  + resource "kubernetes_namespace_v1" "app" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by"       = "opentofu"
+              + "pod-security.kubernetes.io/enforce" = "restricted"
+            }
+          + name             = "meroor-production"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_namespace_v1.app["staging"] will be created
+  + resource "kubernetes_namespace_v1" "app" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by"       = "opentofu"
+              + "pod-security.kubernetes.io/enforce" = "restricted"
+            }
+          + name             = "meroor-staging"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_namespace_v1.argocd will be created
+  + resource "kubernetes_namespace_v1" "argocd" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by"       = "opentofu"
+              + "pod-security.kubernetes.io/enforce" = "baseline"
+            }
+          + name             = "argocd"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_namespace_v1.monitoring will be created
+  + resource "kubernetes_namespace_v1" "monitoring" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/managed-by"       = "opentofu"
+              + "pod-security.kubernetes.io/enforce" = "restricted"
+            }
+          + name             = "monitoring"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_resource_quota_v1.app["production"] will be created
+  + resource "kubernetes_resource_quota_v1" "app" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "environment"
+          + namespace        = "meroor-production"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+
+      + spec {
+          + hard = {
+              + "limits.cpu"             = "8"
+              + "limits.memory"          = "3Gi"
+              + "persistentvolumeclaims" = "4"
+              + "requests.cpu"           = "1"
+              + "requests.memory"        = "1Gi"
+            }
+        }
+    }
+
+  # kubernetes_resource_quota_v1.app["staging"] will be created
+  + resource "kubernetes_resource_quota_v1" "app" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "environment"
+          + namespace        = "meroor-staging"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+
+      + spec {
+          + hard = {
+              + "limits.cpu"             = "8"
+              + "limits.memory"          = "3Gi"
+              + "persistentvolumeclaims" = "4"
+              + "requests.cpu"           = "1"
+              + "requests.memory"        = "1Gi"
+            }
+        }
+    }
+
+  # kubernetes_secret_v1.database["production"] will be created
+  + resource "kubernetes_secret_v1" "database" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + data_wo_revision               = 1
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "database"
+          + namespace        = "meroor-production"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_secret_v1.database["staging"] will be created
+  + resource "kubernetes_secret_v1" "database" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + data_wo_revision               = 1
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "database"
+          + namespace        = "meroor-staging"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_secret_v1.grafana will be created
+  + resource "kubernetes_secret_v1" "grafana" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + data_wo_revision               = 1
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "grafana-admin"
+          + namespace        = "monitoring"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+Plan: 11 to add, 0 to change, 0 to destroy.
+ephemeral.random_password.database["staging"]: Opening...
+ephemeral.random_password.database["production"]: Opening...
+ephemeral.random_password.grafana: Opening...
+ephemeral.random_password.database["staging"]: Open complete after 0s
+ephemeral.random_password.grafana: Open complete after 0s
+ephemeral.random_password.database["production"]: Open complete after 0s
+kubernetes_namespace_v1.app["production"]: Creating...
+kubernetes_namespace_v1.monitoring: Creating...
+kubernetes_namespace_v1.app["staging"]: Creating...
+kubernetes_namespace_v1.argocd: Creating...
+kubernetes_namespace_v1.monitoring: Creation complete after 0s [id=monitoring]
+kubernetes_namespace_v1.app["staging"]: Creation complete after 0s [id=meroor-staging]
+kubernetes_namespace_v1.app["production"]: Creation complete after 0s [id=meroor-production]
+kubernetes_namespace_v1.argocd: Creation complete after 0s [id=argocd]
+kubernetes_secret_v1.grafana: Creating...
+kubernetes_resource_quota_v1.app["staging"]: Creating...
+kubernetes_resource_quota_v1.app["production"]: Creating...
+kubernetes_secret_v1.database["production"]: Creating...
+kubernetes_secret_v1.database["staging"]: Creating...
+kubernetes_secret_v1.database["staging"]: Creation complete after 0s [id=meroor-staging/database]
+kubernetes_secret_v1.database["production"]: Creation complete after 0s [id=meroor-production/database]
+kubernetes_secret_v1.grafana: Creation complete after 0s [id=monitoring/grafana-admin]
+kubernetes_resource_quota_v1.app["production"]: Creation complete after 0s [id=meroor-production/environment]
+kubernetes_resource_quota_v1.app["staging"]: Creation complete after 0s [id=meroor-staging/environment]
+helm_release.argocd: Creating...
+helm_release.argocd: Still creating... [11s elapsed]
+helm_release.argocd: Still creating... [21s elapsed]
+helm_release.argocd: Still creating... [35s elapsed]
+helm_release.argocd: Creation complete after 38s [id=argocd]
+helm_release.root: Creating...
+helm_release.root: Creation complete after 1s [id=root]
+ephemeral.random_password.database["staging"]: Closing...
+ephemeral.random_password.database["production"]: Closing...
+ephemeral.random_password.grafana: Closing...
+ephemeral.random_password.grafana: Close complete after 0s
+ephemeral.random_password.database["staging"]: Close complete after 0s
+ephemeral.random_password.database["production"]: Close complete after 0s
+
+Apply complete! Resources: 11 added, 0 changed, 0 destroyed.
+[12:58:58Z] root: szinkronban
+[13:00:44Z] monitoring: szinkronban
+[13:00:49Z] staging: fut a(z) 1.0.0-417e8bd (5 mp)
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 5.92s ===============================
+[13:00:57Z] production: fut a(z) 1.0.0-417e8bd (0 mp)
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 5.93s ===============================
+NAME         SYNC STATUS   HEALTH STATUS
+monitoring   Synced        Healthy
+production   Synced        Healthy
+root         Synced        Healthy
+staging      Synced        Healthy
+[13:01:05Z] staging: 1.0.0-417e8bd, séma 0002_queue_index.sql
+[13:01:05Z]   localhost:5005/meroor@sha256:ea4ebf4559ca54b8e1f36af7381e0f7c3428412a09abc0e590b1eaa662134449
+[13:01:05Z] production: 1.0.0-417e8bd, séma 0002_queue_index.sql
+[13:01:05Z]   localhost:5005/meroor@sha256:ea4ebf4559ca54b8e1f36af7381e0f7c3428412a09abc0e590b1eaa662134449
+[13:01:05Z] Staging http://127.0.0.1:8180  Production http://127.0.0.1:8181
+[13:01:05Z] Grafana http://127.0.0.1:8182  Argo CD http://127.0.0.1:8183  Prometheus http://127.0.0.1:8184
+[13:01:05Z] UP OK

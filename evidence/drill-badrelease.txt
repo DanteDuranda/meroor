@@ -1,0 +1,32 @@
+# sh dev drill all
+# 2026-12-13 13:09 UTC, commit 417e8bd
+
+[13:09:34Z] === badrelease: Induláskor összeomló verzió kerül ki: a forgalmat a régi szolgálja ki, majd git revert.
+sha256:18ec7adb8c56111c2274b3360235ba1a85809a524ba0c9a8eef3505597159e2a
+localhost:5005/meroor:1.0.1-hibas
+[13:09:41Z] állapot-commit 80267e3: release(staging): 1.0.1-hibas
+[13:10:21Z] a hibás kiadás állapota: ('Synced', 'Progressing')
+NAME                   READY   STATUS    RESTARTS      AGE
+api-6dd864587b-tpqnk   1/1     Running   0             8m28s
+api-9454cfc5c-4rg6t    0/1     Error     2 (12s ago)   13s
+[13:10:21Z] PASS  a felhasználókat továbbra is a(z) 1.0.1 szolgálja ki
+[13:10:21Z] előléptetés: 1.0.1-hibas sha256:3e02e6c05c31; előbb staging ellenőrzése
+[13:10:21Z] előléptetési kísérlet: a staging nem egészséges, az előléptetés elutasítva
+[13:10:21Z] PASS  a hibás verzió nem léptethető elő productionre
+[13:10:21Z] visszavonás: 80267e3 release(staging): 1.0.1-hibas
+[13:10:55Z] staging: fut a(z) 1.0.1 (31 mp)
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 4.22s ===============================
+[13:11:01Z] ROLLBACK OK: staging = 1.0.1
+[13:11:01Z] visszaállás a reverttől a sikeres e2e-próbáig: 37 mp
+[13:11:01Z] kliensoldali válaszok a teljes próba alatt: {'2xx': 753}
+[13:11:01Z] PASS  a hibás kiadás és a visszaállás alatt nem volt hibás válasz
+[13:11:01Z] DRILL OK: badrelease

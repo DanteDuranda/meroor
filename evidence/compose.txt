@@ -1,0 +1,14 @@
+# sh dev compose
+# 2026-12-13 12:56 UTC, commit 417e8bd
+
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 5.37s ===============================
+[12:56:38Z] COMPOSE OK

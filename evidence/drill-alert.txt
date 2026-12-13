@@ -1,0 +1,12 @@
+# sh dev drill all
+# 2026-12-13 13:11 UTC, commit 417e8bd
+
+[13:11:25Z] === alert: Hibás konfiguráció leállítja a workert: a riasztás jelez, a javítás után megszűnik.
+[13:11:25Z] PASS  kiindulás: nincs aktív ImportQueueStalled riasztás
+[13:11:25Z] állapot-commit 93fc3ba: config(staging): worker leállítása (szándékos hiba)
+[13:11:56Z] PASS  az API közben késznek látszik: a healthcheck ezt a hibát nem mutatja
+[13:13:57Z] ImportQueueStalled aktív 108 mp-cel a feltöltés után
+[13:13:57Z] javítás: git revert
+[13:14:32Z] PASS  a várakozó import a javítás után elkészült
+[13:14:52Z] PASS  a riasztás megszűnt
+[13:14:52Z] DRILL OK: alert

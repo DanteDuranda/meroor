@@ -1,0 +1,27 @@
+# sh dev promote
+# 2026-12-13 13:04 UTC, commit 417e8bd
+
+[13:04:24Z] előléptetés: 1.0.1 sha256:c7697e5a4f18; előbb staging ellenőrzése
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 5.36s ===============================
+[13:04:34Z] állapot-commit 55e8071: promote(production): 1.0.1
+[13:05:16Z] production: fut a(z) 1.0.1 (38 mp)
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 4.35s ===============================
+[13:05:22Z] PROMOTE OK: production = 1.0.1

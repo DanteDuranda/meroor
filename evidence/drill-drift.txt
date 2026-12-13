@@ -1,0 +1,10 @@
+# sh dev drill all
+# 2026-12-13 13:09 UTC, commit 417e8bd
+
+[13:09:32Z] === drift: Kézi beavatkozás a klaszterben: az Argo CD visszaállítja a Gitben rögzített állapotot.
+deployment.apps/api scaled
+[13:09:33Z] példányszám ismét 2 (0.6 mp)
+service "api" deleted from meroor-production namespace
+[13:09:34Z] a törölt Service visszaállt (1.6 mp)
+[13:09:34Z] PASS  mindkét eltérés emberi beavatkozás nélkül megszűnt
+[13:09:34Z] DRILL OK: drift

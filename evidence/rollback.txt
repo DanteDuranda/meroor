@@ -1,0 +1,16 @@
+# sh dev rollback production
+# 2026-12-13 13:03 UTC, commit 417e8bd
+
+[13:03:26Z] visszavonás: 119201b promote(production): 1.0.1
+[13:04:09Z] production: fut a(z) 1.0.0-417e8bd (40 mp)
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/e2e/test_flows.py::test_expected_version_is_running PASSED         [ 20%]
+tests/e2e/test_flows.py::test_flow_1_upload_to_report PASSED             [ 40%]
+tests/e2e/test_flows.py::test_flow_2_faulty_file_is_explained_then_corrected PASSED [ 60%]
+tests/e2e/test_flows.py::test_flow_3_repeated_upload_is_idempotent PASSED [ 80%]
+tests/e2e/test_flows.py::test_upload_larger_than_the_in_memory_buffer PASSED [100%]
+
+============================== 5 passed in 5.37s ===============================
+[13:04:16Z] ROLLBACK OK: production = 1.0.0-417e8bd

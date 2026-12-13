@@ -1,0 +1,57 @@
+# sh dev check
+# 2026-12-13 12:55 UTC, commit 417e8bd
+
+[12:55:17Z] Python: formázás, lint, típusok
+24 files already formatted
+All checks passed!
+Success: no issues found in 10 source files
+[12:55:38Z] Titokkeresés a teljes Git-történetben
+12:55PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+12:55PM INF 7 commits scanned.
+12:55PM INF scanned ~382709 bytes (382.71 KB) in 1.6s
+12:55PM INF no leaks found
+[12:55:40Z] Helm: renderelés, séma és biztonsági beállítások
+Summary: 15 resources found in 1 file - Valid: 15, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 16 resources found in 1 file - Valid: 16, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 24 resources found in 1 file - Valid: 24, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 4 resources found in 1 file - Valid: 0, Invalid: 0, Errors: 0, Skipped: 4
+
+Report Summary
+
+┌─────────────────┬────────────┬───────────────────┐
+│     Target      │    Type    │ Misconfigurations │
+├─────────────────┼────────────┼───────────────────┤
+│ argocd.yaml     │ kubernetes │         0         │
+├─────────────────┼────────────┼───────────────────┤
+│ monitoring.yaml │ kubernetes │         0         │
+├─────────────────┼────────────┼───────────────────┤
+│ production.yaml │ kubernetes │         0         │
+├─────────────────┼────────────┼───────────────────┤
+│ staging.yaml    │ kubernetes │         0         │
+└─────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+Report Summary
+
+┌────────────┬────────────┬───────────────────┐
+│   Target   │    Type    │ Misconfigurations │
+├────────────┼────────────┼───────────────────┤
+│ Dockerfile │ dockerfile │         0         │
+└────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+[12:55:46Z] Prometheus-szabályok és tesztjeik
+Checking prometheus.yml
+ SUCCESS: prometheus.yml is valid prometheus config file syntax
+
+Processing test file: rules.test.yml
+  SUCCESS
+
+[12:55:47Z] OpenTofu és GitHub Actions
+Success! The configuration is valid.
+[12:55:50Z] CHECK OK

@@ -1,0 +1,45 @@
+# sh dev test
+# 2026-12-13 12:55 UTC, commit 417e8bd
+
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests/unit, tests/integration
+plugins: anyio-4.16.0, cov-7.1.0
+collected 54 items
+
+tests/unit/test_analysis.py .......                                      [ 12%]
+tests/unit/test_logs.py .                                                [ 14%]
+tests/unit/test_parsing.py ...................                           [ 50%]
+tests/integration/test_api.py .............                              [ 74%]
+tests/integration/test_jobs.py ........                                  [ 88%]
+tests/integration/test_migrate.py ...                                    [ 94%]
+tests/integration/test_worker.py ...                                     [100%]
+
+=============================== warnings summary ===============================
+../opt/venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /opt/venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.11-final-0 _______________
+
+Name                     Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------
+src/meroor/__init__.py       0      0      0      0   100%
+src/meroor/analysis.py      63      0     16      0   100%
+src/meroor/api.py          140      8     22      1    94%   138, 222-234, 245
+src/meroor/config.py        14      0      0      0   100%
+src/meroor/jobs.py          72      0     12      0   100%
+src/meroor/logs.py          21      5      2      1    74%   32, 37-40
+src/meroor/metrics.py       61      0      6      0   100%
+src/meroor/migrate.py       39      5      8      1    87%   61-64, 68
+src/meroor/parsing.py       96      4     28      1    96%   114-115, 127-128
+src/meroor/worker.py        79     12     12      1    86%   95-107, 111
+--------------------------------------------------------------------
+TOTAL                      585     34    106      5    94%
+Required test coverage of 85.0% reached. Total coverage: 94.36%
+======================== 54 passed, 1 warning in 3.86s =========================
+[12:56:10Z] TEST OK

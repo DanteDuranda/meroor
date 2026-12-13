@@ -1,7 +1,9 @@
 # Bizonyítékok
 
-A fájlokat a `sh dev <parancs>` írta (`.local/evidence/`), változtatás nélkül. A fejlécük tartalmazza a
-parancsot, az időpontot és a commitot. A Git-szerver és a klaszter időbélyegei UTC-ben vannak.
+A szöveges fájlokat a `sh dev <parancs>` írta (`.local/evidence/`); csak a terminál színkódjait vettem
+ki belőlük. A fejlécük tartalmazza a parancsot, az időpontot és a commitot. Az időpontok UTC-ben
+értendők. Kivétel a `gitops-log.txt` (`git log` kimenete) és az `alapkep-osszevetes.txt` (két
+Trivy-futás összesítője).
 
 **Tiszta környezet:** a lenti futás új könyvtárba készült friss klónból indult, a korábbi labor, a
 kötetek és az eszköz-gyorsítótár törlése után. A Docker image-gyorsítótára megmaradt.

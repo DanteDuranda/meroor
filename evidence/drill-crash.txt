@@ -1,0 +1,11 @@
+# sh dev drill all
+# 2026-12-13 13:08 UTC, commit 417e8bd
+
+[13:08:52Z] === crash: A workert feldolgozás közben SIGKILL éri; a bérlet lejárta után a munka folytatódik.
+[13:08:57Z] worker SIGKILL; import állapota: processing, próbálkozás: 1
+[13:08:57Z] PASS  a worker valóban feldolgozás közben halt meg
+[13:08:57Z] PASS  nincs részlegesen mentett adat
+[13:09:32Z] lezárva 32 mp-cel a leállás után: completed
+[13:09:32Z] PASS  a 2. próbálkozás befejezte
+[13:09:32Z] PASS  minden mérés pontosan egyszer szerepel (50000)
+[13:09:32Z] DRILL OK: crash
