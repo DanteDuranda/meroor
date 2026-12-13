@@ -118,7 +118,9 @@ def wait(what: str, condition, seconds: int = 300, step: float = 2):
         except (LabError, OSError, http.client.HTTPException, KeyError, ValueError) as error:
             last = error
         time.sleep(step)
-    raise LabError(f"időtúllépés ({seconds} mp): {what}" + (f"; utolsó hiba: {last}" if last else ""))
+    raise LabError(
+        f"időtúllépés ({seconds} mp): {what}" + (f"; utolsó hiba: {last}" if last else "")
+    )
 
 
 def http_json(url: str, data: bytes | None = None, headers: dict | None = None, timeout: int = 10):
@@ -179,8 +181,8 @@ def check() -> None:
     log("Python: formázás, lint, típusok")
     compose_test("build", "tests")
     in_image = ["docker", "run", "--rm", "meroor:test"]
-    run(*in_image, "ruff", "format", "--check", "src", "tests")
-    run(*in_image, "ruff", "check", "src", "tests")
+    run(*in_image, "ruff", "format", "--check", ".")
+    run(*in_image, "ruff", "check", ".")
     run(*in_image, "mypy")
 
     log("Titokkeresés a teljes Git-történetben")
@@ -200,13 +202,34 @@ def check() -> None:
             target.write_text(out("helm", "template", name, *arguments, cwd=ROOT) + "\n")
             # Az Argo CD saját típusaihoz nincs beépített séma.
             skip = ["-skip", "Application,AppProject"] if name == "argocd" else []
-            run("kubeconform", "-strict", "-summary", "-kubernetes-version", "1.36.0", *skip, target)
+            run(
+                "kubeconform", "-strict", "-summary", "-kubernetes-version", "1.36.0", *skip, target
+            )
         run(
-            "trivy", "config", "--quiet", "--severity", "HIGH,CRITICAL", "--exit-code", "1",
-            "--ignorefile", ROOT / ".trivyignore.yaml", temp,
+            "trivy",
+            "config",
+            "--quiet",
+            "--severity",
+            "HIGH,CRITICAL",
+            "--exit-code",
+            "1",
+            "--ignorefile",
+            ROOT / ".trivyignore.yaml",
+            temp,
         )
-    run("trivy", "config", "--quiet", "--severity", "HIGH,CRITICAL", "--exit-code", "1",
-        "--ignorefile", ".trivyignore.yaml", "Dockerfile", cwd=ROOT)
+    run(
+        "trivy",
+        "config",
+        "--quiet",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--exit-code",
+        "1",
+        "--ignorefile",
+        ".trivyignore.yaml",
+        "Dockerfile",
+        cwd=ROOT,
+    )
 
     log("Prometheus-szabályok és tesztjeik")
     files = ROOT / "deploy/monitoring/files"
@@ -217,8 +240,17 @@ def check() -> None:
     with tempfile.TemporaryDirectory() as temp:
         environment = os.environ | {"TF_DATA_DIR": temp}
         run("tofu", "fmt", "-check", "-diff", cwd=ROOT / "infra")
-        run("tofu", "init", "-backend=false", "-input=false", "-lockfile=readonly", "-no-color",
-            cwd=ROOT / "infra", env=environment, quiet=True)
+        run(
+            "tofu",
+            "init",
+            "-backend=false",
+            "-input=false",
+            "-lockfile=readonly",
+            "-no-color",
+            cwd=ROOT / "infra",
+            env=environment,
+            quiet=True,
+        )
         run("tofu", "validate", "-no-color", cwd=ROOT / "infra", env=environment)
     run("actionlint", "-color=false", cwd=ROOT)
     log("CHECK OK")
@@ -235,9 +267,22 @@ def test() -> None:
 
 def e2e(network: str, url: str, version: str = "") -> None:
     run(
-        "docker", "run", "--rm", "--network", network, "-e", f"BASE_URL={url}",
-        "-e", f"EXPECTED_VERSION={version}", "meroor:test",
-        "pytest", "-v", "--no-header", "-p", "no:cacheprovider", "tests/e2e",
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        network,
+        "-e",
+        f"BASE_URL={url}",
+        "-e",
+        f"EXPECTED_VERSION={version}",
+        "meroor:test",
+        "pytest",
+        "-v",
+        "--no-header",
+        "-p",
+        "no:cacheprovider",
+        "tests/e2e",
     )
 
 
@@ -274,9 +319,20 @@ def build(version: str | None = None) -> str:
         project = re.search(r'^version = "(.+)"', (Path(temp) / "pyproject.toml").read_text(), re.M)
         version = version or f"{project[1]}-{commit[:7]}"
         log(f"image építése: {version} (commit {commit[:7]})")
-        run("docker", "build", "--quiet", "--target", "runtime", "--build-arg",
-            f"APP_VERSION={version}", "--build-arg", f"VCS_REF={commit}",
-            "--tag", f"meroor:{version}", temp)
+        run(
+            "docker",
+            "build",
+            "--quiet",
+            "--target",
+            "runtime",
+            "--build-arg",
+            f"APP_VERSION={version}",
+            "--build-arg",
+            f"VCS_REF={commit}",
+            "--tag",
+            f"meroor:{version}",
+            temp,
+        )
     return version
 
 
@@ -284,14 +340,33 @@ def scan_image(image: str, name: str = "image") -> None:
     reports = LOCAL / "reports"
     reports.mkdir(parents=True, exist_ok=True)
     log("SBOM (CycloneDX) és teljes sérülékenységi lista")
-    run("trivy", "image", "--quiet", "--format", "cyclonedx",
-        "--output", reports / f"{name}.sbom.cdx.json", image)
+    run(
+        "trivy",
+        "image",
+        "--quiet",
+        "--format",
+        "cyclonedx",
+        "--output",
+        reports / f"{name}.sbom.cdx.json",
+        image,
+    )
     run("trivy", "image", "--quiet", "--output", reports / f"{name}.vulnerabilities.txt", image)
     components = json.loads((reports / f"{name}.sbom.cdx.json").read_text())["components"]
     log(f"SBOM-komponensek száma: {len(components)}")
     log("Kapu: javítható HIGH/CRITICAL sérülékenység nem mehet tovább")
-    run("trivy", "image", "--quiet", "--severity", "HIGH,CRITICAL", "--ignore-unfixed",
-        "--ignorefile", ROOT / ".trivyignore.yaml", "--exit-code", "1", image)
+    run(
+        "trivy",
+        "image",
+        "--quiet",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--ignore-unfixed",
+        "--ignorefile",
+        ROOT / ".trivyignore.yaml",
+        "--exit-code",
+        "1",
+        image,
+    )
     log("SCAN OK")
 
 
@@ -357,8 +432,17 @@ class State:
 
 def argocd_refresh(*applications: str) -> None:
     for application in applications:
-        kubectl("annotate", "application", application, "-n", "argocd", "--overwrite",
-                "argocd.argoproj.io/refresh=normal", quiet=True, check=False)
+        kubectl(
+            "annotate",
+            "application",
+            application,
+            "-n",
+            "argocd",
+            "--overwrite",
+            "argocd.argoproj.io/refresh=normal",
+            quiet=True,
+            check=False,
+        )
 
 
 def application_state(name: str) -> tuple[str, str, str]:
@@ -397,7 +481,10 @@ def wait_release(env: str, revision: str, image: dict) -> None:
     started = time.monotonic()
     wait_application(env, revision)
     expected = {f"{image['repository']}@{image['digest']}"}
-    wait(f"{env}: minden példány a kiadott image-et futtatja", lambda: running_images(env) == expected)
+    wait(
+        f"{env}: minden példány a kiadott image-et futtatja",
+        lambda: running_images(env) == expected,
+    )
     log(f"{env}: fut a(z) {image['version']} ({time.monotonic() - started:.0f} mp)")
     e2e("kind", base_url(env), image["version"])
 
@@ -406,7 +493,9 @@ def deploy_image(local_image: str, version: str) -> tuple[State, str, dict]:
     remote = f"{REPOSITORY}:{version}"
     run("docker", "tag", local_image, remote)
     run("docker", "push", "--quiet", remote)
-    digests = json.loads(out("docker", "image", "inspect", remote, "--format", "{{json .RepoDigests}}"))
+    digests = json.loads(
+        out("docker", "image", "inspect", remote, "--format", "{{json .RepoDigests}}")
+    )
     digest = next(d.split("@")[1] for d in digests if d.startswith(f"{REPOSITORY}@"))
     image = {"repository": REPOSITORY, "digest": digest, "version": version}
     state = State()
@@ -482,8 +571,18 @@ def connect() -> None:
 def start_service(name: str, *arguments: str) -> None:
     if not container_running(name):
         run("docker", "rm", "-f", name, check=False, quiet=True)
-        run("docker", "run", "-d", "--name", name, "--network", "kind", "--restart=unless-stopped",
-            *arguments, quiet=True)
+        run(
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            name,
+            "--network",
+            "kind",
+            "--restart=unless-stopped",
+            *arguments,
+            quiet=True,
+        )
         log(f"elindítva: {name}")
 
 
@@ -494,8 +593,16 @@ def tofu(*arguments: str) -> None:
         "TF_VAR_gitops_repo_url": os.environ.get("GITOPS_REPO_URL", STATE_URL),
     }
     (LOCAL / "tofu").mkdir(parents=True, exist_ok=True)
-    run("tofu", "init", "-input=false", "-lockfile=readonly", "-no-color",
-        cwd=ROOT / "infra", env=environment, quiet=True)
+    run(
+        "tofu",
+        "init",
+        "-input=false",
+        "-lockfile=readonly",
+        "-no-color",
+        cwd=ROOT / "infra",
+        env=environment,
+        quiet=True,
+    )
     run("tofu", *arguments, "-no-color", cwd=ROOT / "infra", env=environment)
 
 
@@ -503,21 +610,53 @@ def up() -> None:
     LOCAL.mkdir(exist_ok=True)
     if not cluster_exists():
         log("kind-klaszter létrehozása")
-        run("kind", "create", "cluster", "--name", CLUSTER, "--config", ROOT / "tooling/kind.yaml",
-            "--kubeconfig", "/tmp/kubeconfig", "--wait", "180s")
+        run(
+            "kind",
+            "create",
+            "cluster",
+            "--name",
+            CLUSTER,
+            "--config",
+            ROOT / "tooling/kind.yaml",
+            "--kubeconfig",
+            "/tmp/kubeconfig",
+            "--wait",
+            "180s",
+        )
     kubeconfig = Path(os.environ["KUBECONFIG"])
     kubeconfig.write_text(out("kind", "get", "kubeconfig", "--internal", "--name", CLUSTER) + "\n")
     kubeconfig.chmod(0o600)
     connect()
 
-    start_service("meroor-registry", "-p", "127.0.0.1:5005:5000", "-v", "meroor-registry:/var/lib/registry",
-                  REGISTRY_IMAGE)
-    run("docker", "build", "--quiet", "-t", "meroor-git", "-f", ROOT / "tooling/git.Dockerfile",
-        ROOT / "tooling", quiet=True)
+    start_service(
+        "meroor-registry",
+        "-p",
+        "127.0.0.1:5005:5000",
+        "-v",
+        "meroor-registry:/var/lib/registry",
+        REGISTRY_IMAGE,
+    )
+    run(
+        "docker",
+        "build",
+        "--quiet",
+        "-t",
+        "meroor-git",
+        "-f",
+        ROOT / "tooling/git.Dockerfile",
+        ROOT / "tooling",
+        quiet=True,
+    )
     start_service("meroor-git", "-v", "meroor-git:/srv/git:ro", "meroor-git")
     certs = f"/etc/containerd/certs.d/{REGISTRY}"
-    run("docker", "exec", NODE, "sh", "-c",
-        f"mkdir -p {certs} && echo '[host.\"http://meroor-registry:5000\"]' > {certs}/hosts.toml")
+    run(
+        "docker",
+        "exec",
+        NODE,
+        "sh",
+        "-c",
+        f"mkdir -p {certs} && echo '[host.\"http://meroor-registry:5000\"]' > {certs}/hosts.toml",
+    )
 
     version = build()
     scan_image(f"meroor:{version}", f"release-{version}")
@@ -561,7 +700,9 @@ def status() -> None:
         for image in running_images(env):
             log(f"  {image}")
     log("Staging http://127.0.0.1:8180  Production http://127.0.0.1:8181")
-    log("Grafana http://127.0.0.1:8182  Argo CD http://127.0.0.1:8183  Prometheus http://127.0.0.1:8184")
+    log(
+        "Grafana http://127.0.0.1:8182  Argo CD http://127.0.0.1:8183  Prometheus http://127.0.0.1:8184"
+    )
 
 
 # --- mentés, visszaállítás, terhelés ---------------------------------------------------------
@@ -630,7 +771,7 @@ class Traffic:
             else:
                 self._count(lambda: http_json(f"{base_url(self.env)}/api/imports"))
 
-    def __enter__(self) -> "Traffic":
+    def __enter__(self) -> Traffic:
         self.thread.start()
         return self
 
@@ -661,7 +802,7 @@ def load(env: str, seconds: str = "120") -> None:
         "hibaarány (5 perc), cél < 0,005": "meroor:http_error_ratio:rate5m",
         "300 ms alatti arány (5 perc), cél >= 0,95": "meroor:http_fast_ratio:rate5m",
         "p95 válaszidő mp (5 perc)": "meroor:http_latency_seconds:p95_5m",
-        "30 mp-en belül kész importok aránya (1 óra), cél >= 0,99": "meroor:import_good_ratio:rate1h",
+        "30 mp-en belül kész importok (1 óra), cél >= 0,99": "meroor:import_good_ratio:rate1h",
     }.items():
         log(f"{name}: {query(expression).get(namespace(env))}")
     log("LOAD OK")
@@ -682,16 +823,33 @@ def drill_crash() -> None:
     prefix = f"CR{uuid.uuid4().hex[:6].upper()}"
     content = out("python3", ROOT / "samples/generate.py", "--rows", "50000", "--prefix", prefix)
     import_id = upload(env, content + "\n")["id"]
-    wait("feldolgozás alatt", lambda: import_state(env, import_id)["status"] == "processing", 30, 0.05)
-    container = out("docker", "exec", NODE, "crictl", "ps", "-q", "--name", "^worker$",
-                    "--label", f"io.kubernetes.pod.namespace={ns}").split()[0]
+    wait(
+        "feldolgozás alatt",
+        lambda: import_state(env, import_id)["status"] == "processing",
+        30,
+        0.05,
+    )
+    container = out(
+        "docker",
+        "exec",
+        NODE,
+        "crictl",
+        "ps",
+        "-q",
+        "--name",
+        "^worker$",
+        "--label",
+        f"io.kubernetes.pod.namespace={ns}",
+    ).split()[0]
     run("docker", "exec", NODE, "crictl", "stop", "--timeout", "0", container, quiet=True)
     killed = time.monotonic()
     state = import_state(env, import_id)
     log(f"worker SIGKILL; import állapota: {state['status']}, próbálkozás: {state['attempts']}")
     require(state["status"] == "processing", "a worker valóban feldolgozás közben halt meg")
     meters = http_json(f"{base_url(env)}/api/meters")
-    require(not any(m["meter_id"].startswith(prefix) for m in meters), "nincs részlegesen mentett adat")
+    require(
+        not any(m["meter_id"].startswith(prefix) for m in meters), "nincs részlegesen mentett adat"
+    )
     state = finished(env, import_id, 180)
     log(f"lezárva {time.monotonic() - killed:.0f} mp-cel a leállás után: {state['status']}")
     require(state["status"] == "completed" and state["attempts"] == 2, "a 2. próbálkozás befejezte")
@@ -706,16 +864,29 @@ def drill_drift() -> None:
     desired = get("deployment", "api", ns)["spec"]["replicas"]
     kubectl("scale", "deployment/api", "--replicas=1", "-n", ns)
     started = time.monotonic()
-    wait("példányszám helyreáll",
-         lambda: get("deployment", "api", ns)["spec"]["replicas"] == desired, 120, 0.5)
+    wait(
+        "példányszám helyreáll",
+        lambda: get("deployment", "api", ns)["spec"]["replicas"] == desired,
+        120,
+        0.5,
+    )
     log(f"példányszám ismét {desired} ({time.monotonic() - started:.1f} mp)")
     old = get("service", "api", ns)["metadata"]["uid"]
     kubectl("delete", "service", "api", "-n", ns)
     started = time.monotonic()
     # A uid nélkül a még le nem bontott régi útvonal válasza hamis sikert mutatna.
-    wait("új Service jön létre", lambda: get("service", "api", ns)["metadata"]["uid"] != old, 120, 0.2)
-    wait("az új Service válaszol",
-         lambda: http_json(f"{base_url('production')}/readyz", timeout=2)["status"] == "ready", 120, 0.2)
+    wait(
+        "új Service jön létre",
+        lambda: get("service", "api", ns)["metadata"]["uid"] != old,
+        120,
+        0.2,
+    )
+    wait(
+        "az új Service válaszol",
+        lambda: http_json(f"{base_url('production')}/readyz", timeout=2)["status"] == "ready",
+        120,
+        0.2,
+    )
     log(f"a törölt Service visszaállt ({time.monotonic() - started:.1f} mp)")
     require(True, "mindkét eltérés emberi beavatkozás nélkül megszűnt")
 
@@ -730,24 +901,26 @@ def drill_badrelease() -> None:
         "RUN f=$(python -c 'import meroor.api as m; print(m.__file__)') && "
         "echo 'raise SystemExit(\"szandekosan hibas kiadas\")' > $f\nUSER 10001:10001\n"
     )
-    run("docker", "build", "--quiet", "-t", f"meroor:{broken}", "-",
-        stdin=_pipe(dockerfile))
+    run("docker", "build", "--quiet", "-t", f"meroor:{broken}", "-", stdin=_pipe(dockerfile))
     with Traffic(env) as traffic:
-        _, revision, _ = deploy_image(f"meroor:{broken}", broken)
+        deploy_image(f"meroor:{broken}", broken)
         argocd_refresh(env)
 
         def crashing():
             pods = get("pods", "", ns, "-l", "app=api")["items"]
             return any(
                 s.get("restartCount", 0) >= 2
-                for p in pods for s in p["status"].get("containerStatuses", [])
+                for p in pods
+                for s in p["status"].get("containerStatuses", [])
             )
 
         wait("az új API-példány összeomlik", crashing, 240)
         log(f"a hibás kiadás állapota: {application_state(env)[:2]}")
         kubectl("get", "pods", "-n", ns, "-l", "app=api")
         version = http_json(f"{base_url(env)}/version")["version"]
-        require(version == good["version"], f"a felhasználókat továbbra is a(z) {version} szolgálja ki")
+        require(
+            version == good["version"], f"a felhasználókat továbbra is a(z) {version} szolgálja ki"
+        )
         refused = False
         try:
             promote()
@@ -757,13 +930,13 @@ def drill_badrelease() -> None:
         require(refused, "a hibás verzió nem léptethető elő productionre")
         started = time.monotonic()
         rollback(env)
-        log(f"visszaállás ideje a revert commit elkészítésétől az e2e végéig: {time.monotonic() - started:.0f} mp")
+        log(f"visszaállás a reverttől a sikeres e2e-próbáig: {time.monotonic() - started:.0f} mp")
     log(f"kliensoldali válaszok a teljes próba alatt: {traffic.codes}")
     require(traffic.failures() == 0, "a hibás kiadás és a visszaállás alatt nem volt hibás válasz")
 
 
 def _pipe(text: str):
-    file = tempfile.TemporaryFile()
+    file = tempfile.TemporaryFile()  # noqa: SIM115 - a folyamat lezárásáig nyitva kell maradnia
     file.write(text.encode())
     file.seek(0)
     return file
@@ -773,11 +946,15 @@ def drill_restore() -> None:
     """Teljes adatbáziskötet-vesztés, majd visszaállítás a mentésből; RPO és RTO mérése."""
     env, ns = "staging", namespace("staging")
     before, after = unique_meter("MENTETT"), unique_meter("ELVESZO")
-    require(finished(env, upload(env, small_csv(before))["id"])["status"] == "completed",
-            f"mentés előtti adat: {before}")
+    require(
+        finished(env, upload(env, small_csv(before))["id"])["status"] == "completed",
+        f"mentés előtti adat: {before}",
+    )
     backup(env)
-    require(finished(env, upload(env, small_csv(after))["id"])["status"] == "completed",
-            f"mentés utáni adat: {after}")
+    require(
+        finished(env, upload(env, small_csv(after))["id"])["status"] == "completed",
+        f"mentés utáni adat: {after}",
+    )
 
     volume = get("pvc", "data-db-0", ns)["spec"]["volumeName"]
     kubectl("delete", "pvc", "data-db-0", "-n", ns, "--wait=false")
@@ -789,16 +966,29 @@ def drill_restore() -> None:
         if claim["spec"].get("volumeName") in (None, volume) or claim["status"]["phase"] != "Bound":
             return False
         pod = get("pod", "db-0", ns)
-        return any(c["type"] == "Ready" and c["status"] == "True" for c in pod["status"]["conditions"])
+        return any(
+            c["type"] == "Ready" and c["status"] == "True" for c in pod["status"]["conditions"]
+        )
 
     wait("új, üres adatbázis", new_database, 240, 1)
     log(f"a kötet elveszett, üres adatbázis indult ({time.monotonic() - started:.0f} mp)")
     pod = get("pods", "", ns, "-l", "app=api")["items"][0]["metadata"]["name"]
-    answer = kubectl("exec", pod, "-n", ns, "--", "python", "-c", (
-        "import urllib.request as u, urllib.error as e\n"
-        "try: r = u.urlopen('http://127.0.0.1:8000/readyz')\n"
-        "except e.HTTPError as x: r = x\n"
-        "print(r.status, r.read().decode())"), quiet=True)
+    answer = kubectl(
+        "exec",
+        pod,
+        "-n",
+        ns,
+        "--",
+        "python",
+        "-c",
+        (
+            "import urllib.request as u, urllib.error as e\n"
+            "try: r = u.urlopen('http://127.0.0.1:8000/readyz')\n"
+            "except e.HTTPError as x: r = x\n"
+            "print(r.status, r.read().decode())"
+        ),
+        quiet=True,
+    )
     require(answer.startswith("503"), f"séma nélküli adatbázissal az API nem kész ({answer})")
     restore(env)
     log(f"RTO (kötetvesztéstől a kész API-ig): {time.monotonic() - started:.0f} mp")
@@ -806,8 +996,10 @@ def drill_restore() -> None:
     meters = {m["meter_id"] for m in http_json(f"{base_url(env)}/api/meters")}
     require(before in meters, "a mentés előtti adat visszaállt")
     require(after not in meters, "a mentés utáni adat elveszett: az RPO a mentési időköz")
-    require(finished(env, upload(env, small_csv(after))["id"])["status"] == "completed",
-            "az elveszett fájl újra feltölthető, a feldolgozás működik")
+    require(
+        finished(env, upload(env, small_csv(after))["id"])["status"] == "completed",
+        "az elveszett fájl újra feltölthető, a feldolgozás működik",
+    )
 
 
 def drill_isolation() -> None:
@@ -819,8 +1011,19 @@ def drill_isolation() -> None:
     )
 
     def reach(host: str, port: str) -> str:
-        result = kubectl("exec", "deploy/worker", "-n", namespace("staging"), "--",
-                         "python", "-c", probe, host, port, quiet=True)
+        result = kubectl(
+            "exec",
+            "deploy/worker",
+            "-n",
+            namespace("staging"),
+            "--",
+            "python",
+            "-c",
+            probe,
+            host,
+            port,
+            quiet=True,
+        )
         log(f"  {host}:{port} → {result}")
         return result
 
@@ -836,9 +1039,20 @@ def drill_isolation() -> None:
     }
     require(len(passwords) == 2, "a két környezet adatbázisjelszava különbözik")
     identity = kubectl("exec", "deploy/api", "-n", namespace("production"), "--", "id", quiet=True)
-    require("uid=10001" in identity and "gid=10001" in identity, f"az API nem rootként fut ({identity})")
-    denied = kubectl("run", "privileged", "-n", namespace("staging"), "--image=x", "--privileged",
-                     "--restart=Never", check=False, quiet=True)
+    require(
+        "uid=10001" in identity and "gid=10001" in identity, f"az API nem rootként fut ({identity})"
+    )
+    denied = kubectl(
+        "run",
+        "privileged",
+        "-n",
+        namespace("staging"),
+        "--image=x",
+        "--privileged",
+        "--restart=Never",
+        check=False,
+        quiet=True,
+    )
     require("violates PodSecurity" in denied, "emelt jogú Podot a névtér elutasít")
     state_file = LOCAL / "tofu/terraform.tfstate"
     if state_file.exists():
@@ -865,8 +1079,10 @@ def drill_alert() -> None:
     wait("nincs futó worker", lambda: not get("pods", "", ns, "-l", "app=worker")["items"], 90)
     import_id = upload(env, small_csv(unique_meter("ALERT")))["id"]
     started = time.monotonic()
-    require(http_json(f"{base_url(env)}/readyz")["status"] == "ready",
-            "az API közben késznek látszik: a healthcheck ezt a hibát nem mutatja")
+    require(
+        http_json(f"{base_url(env)}/readyz")["status"] == "ready",
+        "az API közben késznek látszik: a healthcheck ezt a hibát nem mutatja",
+    )
     wait("a riasztás megszólal", firing, 240, 2)
     log(f"ImportQueueStalled aktív {time.monotonic() - started:.0f} mp-cel a feltöltés után")
     state.git("revert", "--no-edit", "HEAD")
@@ -901,7 +1117,7 @@ def drill(name: str) -> None:
 # --- belépési pont ---------------------------------------------------------------------------
 
 
-class recording:  # noqa: N801 - környezetkezelőként olvasandó
+class recording:
     """A parancs teljes kimenetét a .local/evidence/ könyvtárba is menti."""
 
     def __init__(self, name: str) -> None:
@@ -925,8 +1141,23 @@ class recording:  # noqa: N801 - környezetkezelőként olvasandó
 
 COMMANDS = {
     f.__name__: f
-    for f in (check, test, compose, scan, up, down, release, promote, rollback, publish, status,
-              backup, restore, load, drill)
+    for f in (
+        check,
+        test,
+        compose,
+        scan,
+        up,
+        down,
+        release,
+        promote,
+        rollback,
+        publish,
+        status,
+        backup,
+        restore,
+        load,
+        drill,
+    )
 }
 CLUSTER_FREE = {"check", "test", "compose", "scan", "up", "down"}
 
@@ -945,7 +1176,8 @@ def main() -> int:
             return 2
         connect()
     if name in ("rollback", "backup", "restore", "load") and arguments[:1] not in (
-        ["staging"], ["production"],
+        ["staging"],
+        ["production"],
     ):
         print(f"Használat: sh dev {name} staging|production", file=sys.stderr)
         return 2

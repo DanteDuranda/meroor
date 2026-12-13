@@ -40,6 +40,8 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# A laborvezérlő feladata rögzített külső parancsok futtatása; bemenete a fejlesztőtől jön.
+"tooling/lab.py" = ["S103", "S104", "S108", "S202", "S310", "S603", "S607"]
 
 [tool.mypy]
 strict = true

@@ -15,6 +15,9 @@ RUN uv sync --frozen --no-dev --no-editable
 FROM build AS test
 RUN uv sync --frozen
 COPY tests ./tests
+# A segédprogramok csak a lint miatt kellenek itt.
+COPY tooling ./tooling
+COPY samples ./samples
 ENV PATH=/opt/venv/bin:$PATH
 
 FROM base AS runtime

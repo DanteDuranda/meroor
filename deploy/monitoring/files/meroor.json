@@ -459,7 +459,9 @@
       "spanNulls": 60000,
       "thresholdsStyle": {
        "mode": "dashed"
-      }
+      },
+      "axisSoftMax": 0.02,
+      "axisSoftMin": 0
      },
      "thresholds": {
       "mode": "absolute",
@@ -536,7 +538,9 @@
       "spanNulls": 60000,
       "thresholdsStyle": {
        "mode": "dashed"
-      }
+      },
+      "axisSoftMax": 0.35,
+      "axisSoftMin": 0
      },
      "thresholds": {
       "mode": "absolute",
@@ -646,7 +650,9 @@
       "lineWidth": 2,
       "fillOpacity": 0,
       "showPoints": "never",
-      "spanNulls": 60000
+      "spanNulls": 60000,
+      "axisSoftMax": 5,
+      "axisSoftMin": 0
      },
      "min": 0,
      "decimals": 0
@@ -702,7 +708,9 @@
       "spanNulls": 60000,
       "thresholdsStyle": {
        "mode": "dashed"
-      }
+      },
+      "axisSoftMax": 70,
+      "axisSoftMin": 0
      },
      "thresholds": {
       "mode": "absolute",
@@ -996,7 +1004,9 @@
       "lineWidth": 2,
       "fillOpacity": 0,
       "showPoints": "never",
-      "spanNulls": 60000
+      "spanNulls": 60000,
+      "axisSoftMax": 3,
+      "axisSoftMin": 0
      },
      "min": 0,
      "decimals": 0
@@ -1063,7 +1073,7 @@
    "id": 18,
    "type": "logs",
    "title": "Figyelmeztetések és hibák",
-   "description": "",
+   "description": "Üres panel: a kijelölt időszakban nem volt figyelmeztetés vagy hiba.",
    "datasource": {
     "type": "loki",
     "uid": "loki"

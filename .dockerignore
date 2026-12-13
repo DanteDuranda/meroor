@@ -3,4 +3,6 @@
 !uv.lock
 !src
 !tests
+!tooling/lab.py
+!samples/generate.py
 **/__pycache__
