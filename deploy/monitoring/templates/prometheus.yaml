@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus}
+spec:
+  type: NodePort
+  selector: {app: prometheus}
+  ports: [{name: http, port: 9090, nodePort: {{ .Values.nodePorts.prometheus }}}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: prometheus}
+spec:
+  serviceName: prometheus
+  replicas: 1
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata:
+      labels: {app: prometheus}
+      annotations: {{- include "mon.checksum" (list . "prometheus.yml" "rules.yml") | nindent 8 }}
+    spec:
+      serviceAccountName: prometheus
+      {{- include "mon.podSecurity" 65534 | nindent 6 }}
+      containers:
+        - name: prometheus
+          image: {{ .Values.images.prometheus }}
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=15d
+            - --storage.tsdb.retention.size=1500MB
+          {{- include "mon.containerSecurity" . | nindent 10 }}
+          ports: [{containerPort: 9090}]
+          readinessProbe: {httpGet: {path: /-/ready, port: 9090}, periodSeconds: 5}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 512Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus}
+            - {name: data, mountPath: /prometheus}
+      volumes: [{name: config, configMap: {name: prometheus}}]
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 2Gi}}}

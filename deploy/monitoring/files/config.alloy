@@ -1,0 +1,38 @@
+// A naplókat a Kubernetes API-n át olvassa, ezért nem kell hostPath vagy root jogosultság.
+discovery.kubernetes "pods" {
+  role = "pod"
+  namespaces { names = ["meroor-staging", "meroor-production"] }
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app"]
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.json.receiver]
+}
+
+// Csak a kevés értékű "level" lesz címke. A request_id és az import_id a sorban marad,
+// a keresés ott a | json szűrővel történik; címkeként elszaporítaná az adatfolyamokat.
+loki.process "json" {
+  stage.json { expressions = { level = "level" } }
+  stage.labels { values = { level = "" } }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint { url = "http://loki:3100/loki/api/v1/push" }
+}

@@ -1,0 +1,29 @@
+# Minden kiadásnál lefut a mentés után és az alkalmazás előtt (sync-wave).
+# Ha elbukik, az Argo CD nem lép tovább: a régi példányok a régi verzióval futnak tovább.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels: {{- include "meroor.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 180
+  template:
+    metadata:
+      labels: {app: migrate, db-client: "true"}
+    spec:
+      {{- include "meroor.podSecurity" . | nindent 6 }}
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ include "meroor.image" . }}
+          command: [python, -m, meroor.migrate]
+          {{- include "meroor.containerSecurity" . | nindent 10 }}
+          env: {{- include "meroor.appEnv" . | nindent 12 }}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}

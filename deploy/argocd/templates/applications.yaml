@@ -1,0 +1,44 @@
+{{- define "app.sync" -}}
+syncPolicy:
+  automated: {prune: true, selfHeal: true}
+  syncOptions: [ServerSideApply=true]
+  retry:
+    limit: 5
+    refresh: true
+    backoff: {duration: 5s, factor: 2, maxDuration: 1m}
+{{- end }}
+{{- range .Values.environments }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ . }}
+  namespace: argocd
+spec:
+  project: meroor
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: {{ $.Values.revision }}
+    path: deploy/chart
+    helm:
+      releaseName: meroor
+      valueFiles:
+        - ../envs/{{ . }}/values.yaml
+        - ../envs/{{ . }}/release.yaml
+  destination: {server: https://kubernetes.default.svc, namespace: meroor-{{ . }}}
+  {{- include "app.sync" $ | nindent 2 }}
+{{- end }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  project: meroor
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.revision }}
+    path: deploy/monitoring
+  destination: {server: https://kubernetes.default.svc, namespace: monitoring}
+  {{- include "app.sync" $ | nindent 2 }}

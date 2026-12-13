@@ -1,0 +1,101 @@
+# SLO-k (30 napos célérték, indoklás: docs/megfigyelhetoseg.md):
+#   elérhetőség  99,5% - az /api/* kérések nem adnak 5xx választ
+#   késleltetés  95%   - az /api/* kérések 300 ms-on belül elkészülnek
+#   feldolgozás  99%   - az importok 30 mp-en belül, nem "failed" végállapotba érnek
+groups:
+  - name: sli
+    rules:
+      - record: meroor:http_requests:rate5m
+        expr: sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[5m]))
+      # Az "or ... * 0" ág miatt hiba nélkül 0 az arány; forgalom nélkül viszont 0/0 = NaN marad.
+      - record: meroor:http_error_ratio:rate5m
+        expr: |
+          (
+            sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*",status=~"5.."}[5m]))
+            or sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[5m])) * 0
+          ) / sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[5m]))
+      - record: meroor:http_error_ratio:rate30m
+        expr: |
+          (
+            sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*",status=~"5.."}[30m]))
+            or sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[30m])) * 0
+          ) / sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[30m]))
+      - record: meroor:http_error_ratio:rate1h
+        expr: |
+          (
+            sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*",status=~"5.."}[1h]))
+            or sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[1h])) * 0
+          ) / sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[1h]))
+      - record: meroor:http_error_ratio:rate6h
+        expr: |
+          (
+            sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*",status=~"5.."}[6h]))
+            or sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[6h])) * 0
+          ) / sum by (namespace) (rate(meroor_http_requests_total{route=~"/api/.*"}[6h]))
+      - record: meroor:http_fast_ratio:rate5m
+        expr: |
+          sum by (namespace) (rate(meroor_http_request_duration_seconds_bucket{route=~"/api/.*",le="0.3"}[5m]))
+            / sum by (namespace) (rate(meroor_http_request_duration_seconds_count{route=~"/api/.*"}[5m]))
+      - record: meroor:http_latency_seconds:p95_5m
+        expr: |
+          histogram_quantile(0.95, sum by (namespace, le)
+            (rate(meroor_http_request_duration_seconds_bucket{route=~"/api/.*"}[5m])))
+      - record: meroor:import_good_ratio:rate1h
+        expr: |
+          sum by (namespace) (rate(meroor_import_duration_seconds_bucket{result!="failed",le="30.0"}[1h]))
+            / sum by (namespace) (rate(meroor_import_duration_seconds_count[1h]))
+
+  - name: alerts
+    rules:
+      # 99,5%-os SLO: 0,5% a hibakeret. 14,4x ütemben 1 óra alatt a havi keret 2%-a fogy el.
+      - alert: ApiErrorBudgetFastBurn
+        expr: meroor:http_error_ratio:rate5m > 14.4 * 0.005 and meroor:http_error_ratio:rate1h > 14.4 * 0.005
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.namespace }}: gyorsan fogy a hibakeret ({{ $value | humanizePercentage }} hibaarány)"
+          runbook: docs/uzemeltetes.md#api-hibak
+      - alert: ApiErrorBudgetSlowBurn
+        expr: meroor:http_error_ratio:rate30m > 6 * 0.005 and meroor:http_error_ratio:rate6h > 6 * 0.005
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.namespace }}: tartósan fogy a hibakeret ({{ $value | humanizePercentage }} hibaarány)"
+          runbook: docs/uzemeltetes.md#api-hibak
+      - alert: ApiUnavailable
+        # Kérés nélkül az SLI vak; a kész példányok száma ilyenkor is jelez.
+        expr: kube_deployment_status_replicas_available{deployment="api"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.namespace }}: nincs kész API-példány"
+          runbook: docs/uzemeltetes.md#api-hibak
+      - alert: DatabaseDown
+        expr: max by (namespace) (meroor_database_up) == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.namespace }}: egyik API-példány sem éri el az adatbázist"
+          runbook: docs/uzemeltetes.md#adatbazis
+      - alert: ImportQueueStalled
+        expr: max by (namespace) (meroor_queue_oldest_age_seconds) > 60
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.namespace }}: {{ $value | humanizeDuration }} ideje várakozik egy import"
+          runbook: docs/uzemeltetes.md#elakadt-sor
+      - alert: TelemetryMissing
+        # A szolgáltatásfelderítésből eltűnt példányról nem lenne up=0, ezért a várt számhoz mérünk.
+        expr: |
+          sum by (namespace) (kube_deployment_spec_replicas{deployment=~"api|worker"})
+            > (sum by (namespace) (up{job="meroor"}) or sum by (namespace) (kube_deployment_spec_replicas) * 0)
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.namespace }}: nem minden példány metrikája érhető el"
+          runbook: docs/uzemeltetes.md#hianyzo-metrikak
+      - alert: BackupTooOld
+        expr: time() - max by (namespace) (kube_cronjob_status_last_successful_time{cronjob="backup"}) > 8 * 3600
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.namespace }}: {{ $value | humanizeDuration }} ideje nincs sikeres ütemezett mentés"
+          runbook: docs/uzemeltetes.md#mentes

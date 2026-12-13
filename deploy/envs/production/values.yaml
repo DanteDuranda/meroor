@@ -1,0 +1,6 @@
+environment: production
+api:
+  replicas: 2
+  nodePort: 30081
+worker:
+  replicas: 2

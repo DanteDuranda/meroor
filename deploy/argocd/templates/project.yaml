@@ -1,0 +1,21 @@
+# A projekt korlátozza, honnan és hová telepíthet az Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: meroor
+  namespace: argocd
+  annotations: {argocd.argoproj.io/sync-wave: "-1"}
+spec:
+  sourceRepos: [{{ required "repoURL kötelező" .Values.repoURL | quote }}]
+  destinations:
+    {{- range .Values.environments }}
+    - {server: https://kubernetes.default.svc, namespace: meroor-{{ . }}}
+    {{- end }}
+    - {server: https://kubernetes.default.svc, namespace: monitoring}
+  # Fürtszintű erőforrás csak a monitoring olvasási joga lehet; névteret az OpenTofu kezel.
+  clusterResourceWhitelist:
+    - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+  # Titok nem jöhet Gitből: ha valaki Secretet tesz a chartba, a szinkron elutasítja.
+  namespaceResourceBlacklist:
+    - {group: "", kind: Secret}

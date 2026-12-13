@@ -1,0 +1,12 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    # Minden port csak a saját gépről érhető el.
+    extraPortMappings:
+      - {containerPort: 30080, hostPort: 8180, listenAddress: 127.0.0.1} # staging
+      - {containerPort: 30081, hostPort: 8181, listenAddress: 127.0.0.1} # production
+      - {containerPort: 30082, hostPort: 8182, listenAddress: 127.0.0.1} # Grafana
+      - {containerPort: 30083, hostPort: 8183, listenAddress: 127.0.0.1} # Argo CD
+      - {containerPort: 30084, hostPort: 8184, listenAddress: 127.0.0.1} # Prometheus

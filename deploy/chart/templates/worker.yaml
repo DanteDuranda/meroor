@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels: {{- include "meroor.labels" . | nindent 4 }}
+  annotations: {argocd.argoproj.io/sync-wave: "3"}
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 120
+  selector: {matchLabels: {app: worker}}
+  template:
+    metadata:
+      labels: {app: worker, db-client: "true"}
+    spec:
+      {{- include "meroor.podSecurity" . | nindent 6 }}
+      # A SIGTERM után a folyamatban lévő importot még befejezi.
+      terminationGracePeriodSeconds: {{ .Values.worker.leaseSeconds }}
+      containers:
+        - name: worker
+          image: {{ include "meroor.image" . }}
+          command: [python, -m, meroor.worker]
+          {{- include "meroor.containerSecurity" . | nindent 10 }}
+          env: {{- include "meroor.appEnv" . | nindent 12 }}
+          ports: [{name: metrics, containerPort: 9100}]
+          readinessProbe:
+            httpGet: {path: /livez, port: metrics}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /livez, port: metrics}
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources: {{- toYaml .Values.worker.resources | nindent 12 }}

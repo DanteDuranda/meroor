@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - {name: meroor, type: file, allowUiUpdates: false, options: {path: /etc/grafana/dashboards}}

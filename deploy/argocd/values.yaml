@@ -1,0 +1,4 @@
+# Az OpenTofu adja át: melyik Git-repository a kívánt állapot forrása.
+repoURL: ""
+revision: main
+environments: [staging, production]

@@ -1,0 +1,17 @@
+{{- range $name, $files := dict
+  "prometheus" (list "prometheus.yml" "rules.yml")
+  "loki" (list "loki.yaml")
+  "alloy" (list "config.alloy")
+  "grafana-datasources" (list "datasources.yaml")
+  "grafana-providers" (list "dashboards.yaml")
+  "grafana-dashboards" (list "meroor.json") }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: {{ $name }}}
+data:
+  {{- range $files }}
+  {{ . }}: |
+    {{- $.Files.Get (print "files/" .) | nindent 4 }}
+  {{- end }}
+{{- end }}

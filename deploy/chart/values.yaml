@@ -1,0 +1,37 @@
+# Közös alapértékek. A környezeti eltérés: deploy/envs/<környezet>/values.yaml,
+# a kiadott verzió: deploy/envs/<környezet>/release.yaml (ezt csak a kiadás írja).
+environment: ""
+
+image:
+  repository: ""
+  digest: ""
+  version: ""
+
+api:
+  replicas: 2
+  nodePort: null
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+
+worker:
+  replicas: 1
+  leaseSeconds: 30
+  maxAttempts: 3
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: 1000m, memory: 256Mi}
+
+database:
+  image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+  # A Secretet az OpenTofu hozza létre; a chart csak a nevére hivatkozik.
+  existingSecret: database
+  storage: 1Gi
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 1000m, memory: 384Mi}
+
+backup:
+  schedule: "*/30 * * * *"
+  keep: 48
+  storage: 1Gi

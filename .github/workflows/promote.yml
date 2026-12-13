@@ -1,0 +1,30 @@
+name: Előléptetés productionre
+
+# Kézi indítás: ez az emberi jóváhagyás. Ugyanaz a digest kerül át, új image nem készül.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - run: |
+          version="$(yq '.image.version' deploy/envs/staging/release.yaml)"
+          test -n "$version" || { echo "A stagingen nincs kiadott verzió." >&2; exit 1; }
+          cp deploy/envs/staging/release.yaml deploy/envs/production/release.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet && { echo "A production már ezt a verziót kéri."; exit 0; }
+          git commit --quiet --message "promote(production): $version" deploy/envs/production/release.yaml
+          git push origin HEAD:main

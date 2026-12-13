@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Service
+metadata: {name: loki}
+spec:
+  selector: {app: loki}
+  ports: [{name: http, port: 3100}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: loki}
+spec:
+  serviceName: loki
+  replicas: 1
+  selector: {matchLabels: {app: loki}}
+  template:
+    metadata:
+      labels: {app: loki}
+      annotations: {{- include "mon.checksum" (list . "loki.yaml") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      {{- include "mon.podSecurity" 10001 | nindent 6 }}
+      containers:
+        - name: loki
+          image: {{ .Values.images.loki }}
+          args: [-config.file=/etc/loki/loki.yaml]
+          {{- include "mon.containerSecurity" . | nindent 10 }}
+          ports: [{containerPort: 3100}]
+          readinessProbe: {httpGet: {path: /ready, port: 3100}, periodSeconds: 5}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 512Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/loki}
+            - {name: data, mountPath: /loki}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: config, configMap: {name: loki}}
+        - {name: tmp, emptyDir: {}}
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 2Gi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: alloy}
+spec:
+  # Egyetlen példány: az API-n át olvasó forrás többszörözve duplán küldené a sorokat.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: alloy}}
+  template:
+    metadata:
+      labels: {app: alloy}
+      annotations: {{- include "mon.checksum" (list . "config.alloy") | nindent 8 }}
+    spec:
+      serviceAccountName: alloy
+      {{- include "mon.podSecurity" 473 | nindent 6 }}
+      containers:
+        - name: alloy
+          image: {{ .Values.images.alloy }}
+          args: [run, /etc/alloy/config.alloy, --storage.path=/data, "--server.http.listen-addr=0.0.0.0:12345", --disable-reporting]
+          {{- include "mon.containerSecurity" . | nindent 10 }}
+          ports: [{containerPort: 12345}]
+          readinessProbe: {httpGet: {path: /-/ready, port: 12345}, periodSeconds: 5}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/alloy}
+            - {name: data, mountPath: /data}
+            - {name: data, mountPath: /tmp, subPath: tmp}
+      volumes:
+        - {name: config, configMap: {name: alloy}}
+        - {name: data, emptyDir: {}}

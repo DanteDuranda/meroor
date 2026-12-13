@@ -1,0 +1,5 @@
+apiVersion: v2
+name: monitoring
+description: Prometheus, Loki, Alloy, kube-state-metrics és Grafana a Mérőőr környezeteihez
+type: application
+version: 1.0.0

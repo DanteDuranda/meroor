@@ -1,0 +1,23 @@
+{{- range $name, $rules := dict
+  "prometheus" (list (dict "apiGroups" (list "") "resources" (list "pods") "verbs" (list "get" "list" "watch")))
+  "alloy" (list (dict "apiGroups" (list "") "resources" (list "pods" "pods/log") "verbs" (list "get" "list" "watch")))
+  "kube-state-metrics" (list
+    (dict "apiGroups" (list "") "resources" (list "pods") "verbs" (list "list" "watch"))
+    (dict "apiGroups" (list "apps") "resources" (list "deployments" "statefulsets") "verbs" (list "list" "watch"))
+    (dict "apiGroups" (list "batch") "resources" (list "cronjobs" "jobs") "verbs" (list "list" "watch"))) }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: {{ $name }}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: monitoring-{{ $name }}}
+rules: {{- toYaml $rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: monitoring-{{ $name }}}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: monitoring-{{ $name }}}
+subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ $.Release.Namespace }}}]
+{{- end }}

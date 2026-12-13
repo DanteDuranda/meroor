@@ -1,0 +1,93 @@
+{{- define "meroor.databaseTool" -}}
+metadata:
+  labels: {app: {{ .name }}, db-client: "true"}
+spec:
+  {{- include "meroor.podSecurity" .root | nindent 2 }}
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+  restartPolicy: Never
+  containers:
+    - name: {{ .name }}
+      image: {{ .root.Values.database.image }}
+      command: [/bin/sh, -ceu]
+      args:
+        - |
+          {{- .script | nindent 10 }}
+      {{- include "meroor.containerSecurity" .root | nindent 6 }}
+      env:
+        {{- include "meroor.databaseEnv" .root | nindent 8 }}
+        - {name: KEEP, value: {{ .root.Values.backup.keep | quote }}}
+        - {name: BACKUP_FILE, value: ""}
+      resources:
+        requests: {cpu: 50m, memory: 64Mi}
+        limits: {cpu: 500m, memory: 256Mi}
+      volumeMounts:
+        - {name: backup, mountPath: /backup}
+        - {name: tmp, mountPath: /tmp}
+  volumes:
+    - {name: backup, persistentVolumeClaim: {claimName: backup}}
+    - {name: tmp, emptyDir: {}}
+{{- end }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup
+  labels: {{- include "meroor.labels" . | nindent 4 }}
+  annotations:
+    # A mentés élje túl az alkalmazás Gitből való törlését is.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    # A kötet csak az első használatkor jön létre (WaitForFirstConsumer), ezért ugyanabban
+    # a hullámban kell lennie, mint az első használójának; különben az Argo CD örökké várna rá.
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: {{ .Values.backup.storage }}}}
+---
+# Minden kiadás migrációja előtt készül mentés: ez a kiadás saját visszaállítási pontja.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pre-release-backup
+  labels: {{- include "meroor.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 300
+  template: {{- include "meroor.databaseTool" (dict "root" . "name" "backup" "script" (.Files.Get "files/backup.sh")) | nindent 4 }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+  labels: {{- include "meroor.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template: {{- include "meroor.databaseTool" (dict "root" . "name" "backup" "script" (.Files.Get "files/backup.sh")) | nindent 8 }}
+---
+# Sosem fut magától (suspend). A helyreállítás ebből a verziókövetett sablonból indít Jobot.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: restore
+  labels: {{- include "meroor.labels" . | nindent 4 }}
+spec:
+  schedule: "0 0 1 1 *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      template: {{- include "meroor.databaseTool" (dict "root" . "name" "restore" "script" (.Files.Get "files/restore.sh")) | nindent 8 }}

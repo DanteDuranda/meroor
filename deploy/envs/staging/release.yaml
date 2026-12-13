@@ -1,0 +1,5 @@
+# Gép írja: a kiadás (release) vagy az előléptetés (promote). Visszaállítás: git revert.
+image:
+  repository: ""
+  digest: ""
+  version: ""

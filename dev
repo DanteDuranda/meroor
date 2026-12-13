@@ -1,0 +1,16 @@
+#!/bin/sh
+# Használat: sh dev <parancs>. A hoston csak Docker és POSIX shell kell (Linux, macOS, WSL2, Git Bash).
+set -eu
+cd "$(dirname "$0")"
+export MSYS_NO_PATHCONV=1 # Git Bash: ne írja át a konténeren belüli útvonalakat
+docker info >/dev/null 2>&1 || { echo "Nem érhető el a Docker." >&2; exit 2; }
+docker build --quiet --tag meroor-toolbox tooling >/dev/null
+host_dir=$(pwd -W 2>/dev/null || pwd)
+exec docker run --rm --init \
+  --volume /var/run/docker.sock:/var/run/docker.sock \
+  --volume "$host_dir:/work" \
+  --volume meroor-cache:/cache \
+  --volume meroor-git:/srv/git \
+  --env HOST_OWNER="$(id -u):$(id -g)" \
+  --env GITOPS_REPO_URL \
+  meroor-toolbox "$@"

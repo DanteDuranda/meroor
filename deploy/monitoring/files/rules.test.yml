@@ -1,0 +1,87 @@
+# Futtatás: sh dev check (promtool test rules)
+rule_files: [rules.yml]
+evaluation_interval: 10s
+fuzzy_compare: true
+
+tests:
+  - name: két példány eltérő forgalma a kérésszámmal súlyozódik
+    interval: 10s
+    input_series:
+      - {series: 'meroor_http_requests_total{namespace="p",pod="a",route="/api/imports",status="200"}', values: '0+30x60'}
+      - {series: 'meroor_http_requests_total{namespace="p",pod="b",route="/api/imports",status="503"}', values: '0+10x60'}
+      - {series: 'meroor_http_requests_total{namespace="p",pod="b",route="/version",status="500"}', values: '0+90x60'}
+    promql_expr_test:
+      - {expr: 'meroor:http_error_ratio:rate5m', eval_time: 10m, exp_samples: [{labels: 'meroor:http_error_ratio:rate5m{namespace="p"}', value: 0.25}]}
+      - {expr: 'meroor:http_requests:rate5m', eval_time: 10m, exp_samples: [{labels: 'meroor:http_requests:rate5m{namespace="p"}', value: 4}]}
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiErrorBudgetFastBurn
+        exp_alerts:
+          - exp_labels: {namespace: p, severity: critical}
+            exp_annotations:
+              summary: "p: gyorsan fogy a hibakeret (25% hibaarány)"
+              runbook: docs/uzemeltetes.md#api-hibak
+
+  - name: hibátlan forgalomnál 0 a hibaarány és nincs riasztás
+    interval: 10s
+    input_series:
+      - {series: 'meroor_http_requests_total{namespace="p",route="/api/imports",status="200"}', values: '0+30x60'}
+    promql_expr_test:
+      - {expr: 'meroor:http_error_ratio:rate5m', eval_time: 10m, exp_samples: [{labels: 'meroor:http_error_ratio:rate5m{namespace="p"}', value: 0}]}
+    alert_rule_test:
+      - {eval_time: 10m, alertname: ApiErrorBudgetFastBurn, exp_alerts: []}
+
+  - name: forgalom nélkül nem jelenik meg kitalált hibaarány
+    interval: 10s
+    input_series:
+      - {series: 'meroor_http_requests_total{namespace="p",route="/api/imports",status="200"}', values: '5x60'}
+    promql_expr_test:
+      - {expr: 'meroor:http_error_ratio:rate5m >= 0', eval_time: 10m, exp_samples: []}
+
+  - name: a meghiúsult és a lassú import is rontja a feldolgozási SLI-t
+    interval: 10s
+    input_series:
+      - {series: 'meroor_import_duration_seconds_bucket{namespace="p",result="completed",le="30.0"}', values: '0+6x60'}
+      - {series: 'meroor_import_duration_seconds_count{namespace="p",result="completed"}', values: '0+8x60'}
+      - {series: 'meroor_import_duration_seconds_bucket{namespace="p",result="failed",le="30.0"}', values: '0+2x60'}
+      - {series: 'meroor_import_duration_seconds_count{namespace="p",result="failed"}', values: '0+2x60'}
+    promql_expr_test:
+      - {expr: 'meroor:import_good_ratio:rate1h', eval_time: 10m, exp_samples: [{labels: 'meroor:import_good_ratio:rate1h{namespace="p"}', value: 0.6}]}
+
+  - name: elakadt sor és álló adatbázis
+    interval: 10s
+    input_series:
+      - {series: 'meroor_queue_oldest_age_seconds{namespace="p",pod="a"}', values: '0+10x60'}
+      - {series: 'meroor_database_up{namespace="p",pod="a"}', values: '0x60'}
+      - {series: 'meroor_database_up{namespace="p",pod="b"}', values: '1x20 0x40'}
+    alert_rule_test:
+      - {eval_time: 1m, alertname: ImportQueueStalled, exp_alerts: []}
+      - eval_time: 2m
+        alertname: ImportQueueStalled
+        exp_alerts:
+          - exp_labels: {namespace: p, severity: critical}
+            exp_annotations: {summary: "p: 2m 0s ideje várakozik egy import", runbook: docs/uzemeltetes.md#elakadt-sor}
+      # Amíg legalább egy példány eléri, nem az adatbázis állt le.
+      - {eval_time: 3m, alertname: DatabaseDown, exp_alerts: []}
+      - eval_time: 5m
+        alertname: DatabaseDown
+        exp_alerts:
+          - exp_labels: {namespace: p, severity: critical}
+            exp_annotations: {summary: "p: egyik API-példány sem éri el az adatbázist", runbook: docs/uzemeltetes.md#adatbazis}
+
+  - name: eltűnt példányt a várt példányszám jelez, akkor is, ha egy sem maradt
+    interval: 10s
+    input_series:
+      - {series: 'kube_deployment_spec_replicas{namespace="p",deployment="api"}', values: '2x60'}
+      - {series: 'kube_deployment_spec_replicas{namespace="p",deployment="worker"}', values: '1x60'}
+      - {series: 'kube_deployment_spec_replicas{namespace="q",deployment="api"}', values: '1x60'}
+      - {series: 'up{job="meroor",namespace="p",pod="a"}', values: '1x60'}
+      - {series: 'up{job="meroor",namespace="p",pod="b"}', values: '1x60'}
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TelemetryMissing
+        exp_alerts:
+          - exp_labels: {namespace: p, severity: warning}
+            exp_annotations: {summary: "p: nem minden példány metrikája érhető el", runbook: docs/uzemeltetes.md#hianyzo-metrikak}
+          - exp_labels: {namespace: q, severity: warning}
+            exp_annotations: {summary: "q: nem minden példány metrikája érhető el", runbook: docs/uzemeltetes.md#hianyzo-metrikak}
