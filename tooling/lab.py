@@ -730,7 +730,7 @@ def drill_badrelease() -> None:
         "RUN f=$(python -c 'import meroor.api as m; print(m.__file__)') && "
         "echo 'raise SystemExit(\"szandekosan hibas kiadas\")' > $f\nUSER 10001:10001\n"
     )
-    run("docker", "build", "--quiet", "-t", f"meroor:{broken}", "-", input=None,
+    run("docker", "build", "--quiet", "-t", f"meroor:{broken}", "-",
         stdin=_pipe(dockerfile))
     with Traffic(env) as traffic:
         _, revision, _ = deploy_image(f"meroor:{broken}", broken)
@@ -793,12 +793,13 @@ def drill_restore() -> None:
 
     wait("új, üres adatbázis", new_database, 240, 1)
     log(f"a kötet elveszett, üres adatbázis indult ({time.monotonic() - started:.0f} mp)")
-    ready = True
-    try:
-        wait("API nem kész", lambda: http_json(f"{base_url(env)}/readyz")["status"] != "ready", 6, 1)
-    except LabError:
-        ready = False
-    require(not ready, "a séma nélküli adatbázissal az API nem jelenti magát késznek")
+    pod = get("pods", "", ns, "-l", "app=api")["items"][0]["metadata"]["name"]
+    answer = kubectl("exec", pod, "-n", ns, "--", "python", "-c", (
+        "import urllib.request as u, urllib.error as e\n"
+        "try: r = u.urlopen('http://127.0.0.1:8000/readyz')\n"
+        "except e.HTTPError as x: r = x\n"
+        "print(r.status, r.read().decode())"), quiet=True)
+    require(answer.startswith("503"), f"séma nélküli adatbázissal az API nem kész ({answer})")
     restore(env)
     log(f"RTO (kötetvesztéstől a kész API-ig): {time.monotonic() - started:.0f} mp")
 
