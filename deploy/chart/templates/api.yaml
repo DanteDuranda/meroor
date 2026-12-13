@@ -33,6 +33,7 @@ spec:
       labels: {app: api, db-client: "true"}
     spec:
       {{- include "meroor.podSecurity" . | nindent 6 }}
+        {{- include "meroor.appUser" . | nindent 8 }}
       terminationGracePeriodSeconds: 30
       containers:
         - name: api

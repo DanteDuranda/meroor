@@ -17,6 +17,12 @@ securityContext:
   seccompProfile: {type: RuntimeDefault}
 {{- end }}
 
+{{/* Az image USER sorából a kubelet csak a uid-ot veszi át; gid nélkül a csoport root lenne. */}}
+{{- define "meroor.appUser" -}}
+runAsUser: 10001
+runAsGroup: 10001
+{{- end }}
+
 {{- define "meroor.containerSecurity" -}}
 securityContext:
   allowPrivilegeEscalation: false

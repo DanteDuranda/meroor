@@ -709,10 +709,13 @@ def drill_drift() -> None:
     wait("példányszám helyreáll",
          lambda: get("deployment", "api", ns)["spec"]["replicas"] == desired, 120, 0.5)
     log(f"példányszám ismét {desired} ({time.monotonic() - started:.1f} mp)")
+    old = get("service", "api", ns)["metadata"]["uid"]
     kubectl("delete", "service", "api", "-n", ns)
     started = time.monotonic()
-    wait("a törölt Service visszajön és válaszol",
-         lambda: http_json(f"{base_url('production')}/readyz", timeout=2)["status"] == "ready", 120, 0.5)
+    # A uid nélkül a még le nem bontott régi útvonal válasza hamis sikert mutatna.
+    wait("új Service jön létre", lambda: get("service", "api", ns)["metadata"]["uid"] != old, 120, 0.2)
+    wait("az új Service válaszol",
+         lambda: http_json(f"{base_url('production')}/readyz", timeout=2)["status"] == "ready", 120, 0.2)
     log(f"a törölt Service visszaállt ({time.monotonic() - started:.1f} mp)")
     require(True, "mindkét eltérés emberi beavatkozás nélkül megszűnt")
 
@@ -815,19 +818,24 @@ def drill_isolation() -> None:
     )
 
     def reach(host: str, port: str) -> str:
-        return kubectl("exec", "deploy/worker", "-n", namespace("staging"), "--",
-                       "python", "-c", probe, host, port, quiet=True)
+        result = kubectl("exec", "deploy/worker", "-n", namespace("staging"), "--",
+                         "python", "-c", probe, host, port, quiet=True)
+        log(f"  {host}:{port} → {result}")
+        return result
+
+    # Csak az időtúllépés bizonyít tiltást: a névfeloldási hiba (gaierror) is OSError lenne.
+    blocked = "zart TimeoutError"
 
     require(reach("db", "5432") == "nyitott", "staging worker → staging adatbázis: elérhető")
     other = f"db-0.db.{namespace('production')}.svc.cluster.local"
-    require(reach(other, "5432").startswith("zart"), "staging worker → production adatbázis: tiltva")
-    require(reach("1.1.1.1", "443").startswith("zart"), "staging worker → internet: tiltva")
+    require(reach(other, "5432") == blocked, "staging worker → production adatbázis: tiltva")
+    require(reach("1.1.1.1", "443") == blocked, "staging worker → internet: tiltva")
     passwords = {
         get("secret", "database", namespace(env))["data"]["password"] for env in ENVIRONMENTS
     }
     require(len(passwords) == 2, "a két környezet adatbázisjelszava különbözik")
     identity = kubectl("exec", "deploy/api", "-n", namespace("production"), "--", "id", quiet=True)
-    require("uid=10001" in identity, f"az API nem rootként fut ({identity})")
+    require("uid=10001" in identity and "gid=10001" in identity, f"az API nem rootként fut ({identity})")
     denied = kubectl("run", "privileged", "-n", namespace("staging"), "--image=x", "--privileged",
                      "--restart=Never", check=False, quiet=True)
     require("violates PodSecurity" in denied, "emelt jogú Podot a névtér elutasít")

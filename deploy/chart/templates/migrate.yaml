@@ -17,6 +17,7 @@ spec:
       labels: {app: migrate, db-client: "true"}
     spec:
       {{- include "meroor.podSecurity" . | nindent 6 }}
+        {{- include "meroor.appUser" . | nindent 8 }}
       restartPolicy: Never
       containers:
         - name: migrate

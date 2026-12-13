@@ -14,6 +14,7 @@ spec:
       labels: {app: worker, db-client: "true"}
     spec:
       {{- include "meroor.podSecurity" . | nindent 6 }}
+        {{- include "meroor.appUser" . | nindent 8 }}
       # A SIGTERM után a folyamatban lévő importot még befejezi.
       terminationGracePeriodSeconds: {{ .Values.worker.leaseSeconds }}
       containers:
