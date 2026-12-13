@@ -21,7 +21,7 @@ variable "gitops_revision" {
 }
 
 variable "secret_revision" {
-  description = "Növelésekor új jelszavak készülnek. Adatbázisnál előbb lásd: docs/uzemeltetes.md"
+  description = "Jelszócsere: növeld eggyel, majd futtasd: sh dev rotate"
   type        = number
   default     = 1
 }

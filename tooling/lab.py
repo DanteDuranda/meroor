@@ -15,12 +15,14 @@ Kubernetes-labor
   status               állapot, futó image-ek, címek
   backup <környezet>   soron kívüli mentés
   restore <környezet>  visszaállítás a legfrissebb mentésből
+  rotate               jelszócsere az infra/variables.tf secret_revision növelése után
   load <környezet>     mesterséges terhelés, majd a mért SLI-k
   drill <név|all>      próbák: crash, drift, badrelease, restore, isolation, alert
   k <...>              kubectl a labor klaszterén
   down                 a labor teljes törlése (klaszter, registry, Git-szerver, state)
 """
 
+import base64
 import http.client
 import json
 import os
@@ -737,6 +739,39 @@ def restore(env: str) -> None:
     log("RESTORE OK")
 
 
+def rotate() -> None:
+    """Új jelszavakat állít be. A Secret cseréje önmagában elszakítaná az alkalmazást a régi
+    jelszavú adatbázistól, ezért a szerepkör jelszavát és a példányokat is frissíteni kell."""
+    tofu("apply", "-auto-approve", "-input=false")
+    for env in ENVIRONMENTS:
+        ns = namespace(env)
+        encoded = get("secret", "database", ns)["data"]["password"]
+        # Szabványos bemeneten megy, hogy a jelszó ne látsszon a folyamatlistában vagy naplóban.
+        sql = f"ALTER ROLE meroor PASSWORD '{base64.b64decode(encoded).decode()}';"
+        kubectl(
+            "exec",
+            "-i",
+            "db-0",
+            "-n",
+            ns,
+            "--",
+            "psql",
+            "-q",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-U",
+            "meroor",
+            stdin=_pipe(sql),
+        )
+        for name in ("api", "worker"):
+            kubectl("rollout", "restart", f"deployment/{name}", "-n", ns)
+        for name in ("api", "worker"):
+            kubectl("rollout", "status", f"deployment/{name}", "-n", ns, "--timeout=180s")
+        e2e("kind", base_url(env))
+    kubectl("rollout", "restart", "deployment/grafana", "-n", "monitoring")
+    log("ROTATE OK")
+
+
 def query(expression: str) -> dict[str, float]:
     url = f"{PROMETHEUS}/api/v1/query?" + urllib.parse.urlencode({"query": expression})
     result = http_json(url)["data"]["result"]
@@ -1056,8 +1091,6 @@ def drill_isolation() -> None:
     require("violates PodSecurity" in denied, "emelt jogú Podot a névtér elutasít")
     state_file = LOCAL / "tofu/terraform.tfstate"
     if state_file.exists():
-        import base64
-
         text = state_file.read_text()
         leaked = any(base64.b64decode(p).decode() in text or p in text for p in passwords)
         require(not leaked, "a jelszavak nem szerepelnek az OpenTofu state-ben")
@@ -1155,6 +1188,7 @@ COMMANDS = {
         status,
         backup,
         restore,
+        rotate,
         load,
         drill,
     )

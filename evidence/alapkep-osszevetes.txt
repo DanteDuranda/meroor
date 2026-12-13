@@ -1,0 +1,31 @@
+Azonos alkalmazáskód (aed4cd5 és b1b4cf4 között csak az alapkép változott), trivy image, 2026-12-13
+
+python:3.14-slim    Total: 192 (UNKNOWN: 16, LOW: 70, MEDIUM: 59, HIGH: 47, CRITICAL: 0)
+python:3.14-alpine  sérülékenységek: 0
+
+meroor:1.0.0-b1b4cf4 80.1MB
+meroor:1.0.0-aed4cd5 177MB
+
+--- alpine, a Trivy összesítője
+│ meroor:1.0.0-b1b4cf4 (alpine 3.25.0)                                             │   alpine   │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/annotated_doc-0.0.7.dist-info/METADATA     │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/annotated_types-0.8.0.dist-info/METADATA   │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/anyio-4.16.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/click-8.5.1.dist-info/METADATA             │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/fastapi-0.168.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/h11-0.16.0.dist-info/METADATA              │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/idna-3.22.dist-info/METADATA               │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/meroor-1.0.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/opentelemetry_api-1.46.1.dist-info/METADA- │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/prometheus_client-0.26.0.dist-info/METADA- │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/psycopg-3.3.10.dist-info/METADATA          │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/psycopg_binary-3.3.10.dist-info/METADATA   │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/psycopg_pool-3.3.4.dist-info/METADATA      │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/pydantic-2.14.4.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/pydantic_core-2.50.5.dist-info/METADATA    │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/python_multipart-0.0.34.dist-info/METADATA │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/starlette-1.10.0.dist-info/METADATA        │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/typing_extensions-4.16.0.dist-info/METADA- │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/typing_inspection-0.4.5.dist-info/METADATA │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/tzdata-2026.6.dist-info/METADATA           │ python-pkg │        0        │    -    │
+│ opt/venv/lib/python3.14/site-packages/uvicorn-0.56.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
